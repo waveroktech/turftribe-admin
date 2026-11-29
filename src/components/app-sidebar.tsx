@@ -6,6 +6,7 @@ import { selectUser, setSignUpSuccess, setUser } from '@/features/auth/authSlice
 import { deleteAuthCookie } from '@/lib/auth';
 import { cn } from '@/lib/utils';
 import { ADMIN_LINK_GROUPS, adminSidebarLinks, linkForPath } from '@/lib/admin';
+import { hasPlatformPermission } from '@/lib/permissions';
 import {
 	Sidebar,
 	SidebarContent,
@@ -33,7 +34,9 @@ const AppSidebar = () => {
 	const pathname = usePathname();
 	const dispatch = useAppDispatch();
 	const user = useAppSelector(selectUser);
-	const links = adminSidebarLinks;
+	const links = adminSidebarLinks.filter(
+		(link) => !link.permission || hasPlatformPermission(user, link.permission)
+	);
 	const expanded = open || isMobile;
 
 	const activeHref = linkForPath(pathname)?.href;
