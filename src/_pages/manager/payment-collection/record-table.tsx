@@ -17,9 +17,26 @@ type RecordTableProps<T> = {
 	// Phone layout: a title line, a meta line, and a right-hand value.
 	mobile: (row: T) => { title: React.ReactNode; meta: React.ReactNode; value: React.ReactNode; extra?: React.ReactNode };
 	totalLabel?: string;
+	// Makes each row open something (mouse, Enter or Space).
+	onRowClick?: (row: T) => void;
 };
 
-function RecordTable<T>({ rows, columns, rowKey, mobile, totalLabel = 'Total' }: RecordTableProps<T>) {
+const clickable = <T,>(row: T, onRowClick?: (row: T) => void) =>
+	onRowClick
+		? {
+				role: 'link',
+				tabIndex: 0,
+				onClick: () => onRowClick(row),
+				onKeyDown: (event: React.KeyboardEvent) => {
+					if (event.key === 'Enter' || event.key === ' ') {
+						event.preventDefault();
+						onRowClick(row);
+					}
+				},
+			}
+		: {};
+
+function RecordTable<T>({ rows, columns, rowKey, mobile, totalLabel = 'Total', onRowClick }: RecordTableProps<T>) {
 	const hasTotals = columns.some((column) => column.total !== undefined);
 
 	return (
@@ -29,7 +46,13 @@ function RecordTable<T>({ rows, columns, rowKey, mobile, totalLabel = 'Total' }:
 				{rows.map((row) => {
 					const item = mobile(row);
 					return (
-						<li key={rowKey(row)} className='border-b border-line/70 px-3.5 py-3 last:border-b-0'>
+						<li
+							key={rowKey(row)}
+							{...clickable(row, onRowClick)}
+							className={cn(
+								'border-b border-line/70 px-3.5 py-3 last:border-b-0',
+								onRowClick && 'cursor-pointer outline-none focus-visible:bg-surface/60 active:bg-surface/60'
+							)}>
 							<div className='flex items-start justify-between gap-3'>
 								<div className='min-w-0'>
 									<p className='truncate text-sm font-bold capitalize text-ink'>{item.title}</p>
@@ -63,7 +86,13 @@ function RecordTable<T>({ rows, columns, rowKey, mobile, totalLabel = 'Total' }:
 					</thead>
 					<tbody>
 						{rows.map((row) => (
-							<tr key={rowKey(row)} className='border-b border-line/60 transition-colors last:border-b-0 hover:bg-surface/60'>
+							<tr
+								key={rowKey(row)}
+								{...clickable(row, onRowClick)}
+								className={cn(
+									'border-b border-line/60 transition-colors last:border-b-0 hover:bg-surface/60',
+									onRowClick && 'cursor-pointer outline-none focus-visible:bg-surface/60'
+								)}>
 								{columns.map((column) => (
 									<td
 										key={column.key}

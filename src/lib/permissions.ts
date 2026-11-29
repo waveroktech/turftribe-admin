@@ -24,3 +24,11 @@ export const PLATFORM_PERMISSIONS = [
 ] as const;
 
 export type PlatformPermission = (typeof PLATFORM_PERMISSIONS)[number];
+
+// Shapes the UI only. Most pages show to everyone and let a refused request
+// show "no access"; the few that hide (KYC) ask this. Superadmins hold every
+// permission on the backend, so an older session without the list still counts.
+export const hasPlatformPermission = (
+	user: { role?: string | null; platformPermissions?: PlatformPermission[] } | null | undefined,
+	permission: PlatformPermission
+) => user?.role === 'superadmin' || Boolean(user?.platformPermissions?.includes(permission));

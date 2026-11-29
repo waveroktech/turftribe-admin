@@ -41,13 +41,20 @@ const baseQueryWithReauth: BaseQueryFn<
 
   const result: any = await baseQuery(args, api, extraOptions);
 
+  // Subscriptions endpoints follow the newer contract: any 401 means the
+  // session is gone. Other endpoints still signal it by message.
+  const url = typeof args === "string" ? args : args.url;
+  const subscriptionsUnauthorized =
+    result?.error?.status === 401 && url.startsWith("/subscriptions");
+
   if (
-    result?.error &&
-    [
-      "Please,login again",
-      "Unauthorized, provide authorization token",
-      "Oops, this user does not exist",
-    ].includes(result?.error?.data?.message)
+    subscriptionsUnauthorized ||
+    (result?.error &&
+      [
+        "Please,login again",
+        "Unauthorized, provide authorization token",
+        "Oops, this user does not exist",
+      ].includes(result?.error?.data?.message))
   ) {
     deleteUserToken("access-token");
     api.dispatch(logOut());
@@ -60,6 +67,6 @@ const baseQueryWithReauth: BaseQueryFn<
 //  Base API slice with tag types for automatic cache invalidation
 export const apiSlice = createApi({
   baseQuery: baseQueryWithReauth,
-  tagTypes: ["admin", "merch"],
+  tagTypes: ["admin", "merch", "kyc", "subscriptions"],
   endpoints: () => ({}),
 });
