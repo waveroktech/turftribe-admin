@@ -11,8 +11,9 @@ backoffice. A platform role (`user.role`) grants platform permissions through
 `PLATFORM_ROLE_PERMISSIONS`; today `admin` and `superadmin` get all of them.
 `AuthGuard` enforces them on every request through `@RequirePermissions`.
 
-Login returns the granted list as `platformPermissions`, but the app does no
-authorization of its own. Any account can sign in and every page is shown; the
+Login returns the granted list as `platformPermissions`. Apart from the KYC
+link (hidden without `platform:communities`, since it exposes identity data),
+the app does no authorization of its own. Any account can sign in and every page is shown; the
 backend alone decides what each request may do:
 
 - a section whose request is refused (401/403) shows the "no access" state
@@ -22,7 +23,7 @@ backend alone decides what each request may do:
 | Permission | Unlocks |
 | --- | --- |
 | `platform:overview` | Dashboard |
-| `platform:communities` | Communities, their status and fee |
+| `platform:communities` | Communities, their status and fee; KYC review |
 | `platform:users` | Users and user detail |
 | `platform:payments` | Payments, and a user's recent payments |
 | `platform:sports` | Sports |
@@ -48,6 +49,10 @@ matching permission. Lists take `page`, `limit` and `q` (search) and return
 | Communities | `GET /communities?view=platform&q&status&category` | `platform:communities` |
 | | `PATCH /communities/:id/status` `{ status: 'active' \| 'inactive' }` | `platform:communities` |
 | | `PUT /commissions` `{ communityId, feeType: 'flat', platformFee, actionType }` | `platform:communities` |
+| KYC | `GET /admin/kyc?status=pending\|approved\|rejected\|all&q` | `platform:communities` |
+| | `GET /admin/kyc/:communityId` | `platform:communities` |
+| | `PATCH /admin/kyc/:communityId/review` `{ [field]: { status, reason? } }` | `platform:communities` |
+| | `PATCH /admin/kyc/:communityId/approve`, `PATCH .../reject` `{ reason }` | `platform:communities` |
 | Users | `GET /users?view=platform&q&userType` | `platform:users` |
 | | `GET /users/:id?view=platform` | `platform:users` |
 | Payments | `GET /payments/history?view=platform&q&type&status&communityId&userId&from&to` | `platform:payments` |

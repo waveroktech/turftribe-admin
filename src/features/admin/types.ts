@@ -210,3 +210,59 @@ export type SportImageUpload = {
 	fileName: string;
 	contentType: string;
 };
+
+// KYC review. BVN and ID numbers are government identifiers: keep them out of
+// logs, storage, URLs and analytics. The queue rows deliberately omit them.
+
+export type KycStatus = 'pending' | 'approved' | 'rejected';
+
+export type KycFieldKey = 'bvn' | 'dob' | 'identificationNumber' | 'identificationDocument';
+
+export type KycIdType = 'nin' | 'passport';
+
+export type KycManager = { id: string; name: string; firstName: string; email: string } | null;
+
+export type AdminKycRow = {
+	communityId: string;
+	communityName: string;
+	manager: KycManager;
+	/** Overall status, computed by the backend. */
+	status: KycStatus;
+	/** null for submissions made before submission dates were recorded. */
+	submittedAt: string | null;
+	reviewedAt: string | null;
+	/** Per-field status; null means the field was never submitted. */
+	fields: Record<KycFieldKey, KycStatus | null>;
+};
+
+export type AdminKycParams = AdminListParams & {
+	status?: KycStatus | 'all';
+};
+
+export type KycFieldView = {
+	/** The submitted value; a file URL for identificationDocument. */
+	value: string;
+	status: KycStatus;
+	reason: string | null;
+	reviewedAt: string | null;
+	reviewedBy: string | null;
+};
+
+export type AdminKycDetail = {
+	communityId: string;
+	communityName: string;
+	manager: KycManager;
+	status: KycStatus;
+	isKycCompleted: boolean;
+	/** null for older submissions, where the ID type wasn't kept. */
+	meansOfIdentification: KycIdType | null;
+	submittedAt: string | null;
+	reviewedAt: string | null;
+	reviewedBy: string | null;
+	fields: Record<KycFieldKey, KycFieldView | null>;
+};
+
+export type KycFieldDecision = { status: 'approved' } | { status: 'rejected'; reason: string };
+
+/** PATCH /admin/kyc/:communityId/review. Only the fields being decided. */
+export type KycReviewBody = Partial<Record<KycFieldKey, KycFieldDecision>>;
