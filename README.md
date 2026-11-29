@@ -4,7 +4,7 @@ Platform backoffice for TurfTribe: overview dashboard, communities (status and c
 
 Any account can sign in. The app does no authorization of its own: the backend enforces platform permissions on every request, and a refused section shows a "no access" state. See [docs/admin-backend-contract.md](docs/admin-backend-contract.md) for the endpoints and permissions.
 
-## Development
+## Development 
 
 ```bash
 npm install
